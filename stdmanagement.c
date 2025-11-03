@@ -118,9 +118,12 @@ bool createNewEntry() {
     //of any of the specified characters and returns the length of the string up to that point
     printf("Enter Student Name: ");
     getchar();
+    //fgets() stores the input into a character array and stops reading when it reaches,
+    //a newline character, the specified number of characters, or EOF(end-of-file)
     fgets(s.name, sizeof(s.name), stdin);
     s.name[strcspn(s.name, "\n")] = '\0';
 
+    // I have to add a check so that the Roll Numbers of DATA do not match
     printf("Enter Roll Number (FA00-BCS-000): ");
     fgets(s.rollNumber, sizeof(s.rollNumber), stdin);
     s.rollNumber[strcspn(s.rollNumber, "\n")] = '\0';
@@ -147,8 +150,10 @@ bool createNewEntry() {
     fprintf(fptr, "Roll Number: %s\n", s.rollNumber);
     fprintf(fptr, "Courses & Grades:\n");
 
+    // Print Course and Corresponding Grades
     if(courseCount == 0)
         fprintf(fptr," No Course DATA Available\n");
+
     for (int i = 0; i < courseCount; i++) {
         fprintf(fptr, "  %s - %s\n", s.course[i].courseName, s.course[i].grade);
     }
@@ -164,6 +169,10 @@ bool retrieveAllEntries(){
     if(fptr == NULL){
         printf("ERROR: Could Not Open FIle");
         return false;
+    }
+    char line[100];
+    while(fgets(line, sizeof(line),fptr)){
+        printf("%s",line);
     }
     fclose(fptr);
     return true;
@@ -215,6 +224,8 @@ bool deleteAllEntries(){
         break;
     }
 
+    //Opening a file using w+ would delete the contents of file:), in case
+    // it already exists
     FILE* fptr = NULL;
     if( i < 5)
         fptr = fopen("stdRecords.txt","w+");
