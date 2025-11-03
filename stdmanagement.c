@@ -8,8 +8,20 @@
 
 #include<stdio.h>
 #include<stdlib.h>
-#include<strings.h>
+#include<string.h>
 #include<stdbool.h>
+
+#define BORDER "----------------------------------------"
+
+struct Course{
+    char courseName[99];
+    char grade[3];
+};
+struct Student{
+    char name[50];
+    char rollNumber[13];
+    struct Course course[8];
+};
 
 bool createNewEntry();
 bool retrieveAllEntries();
@@ -32,7 +44,7 @@ int main(void){
     bool isRunning = true;
 
     do{
-    printf("Input Number for Choice "
+    printf("Input Number for Choice \n"
             "1 - To Create New Entry\n"
             "2 - To Retrieve All Entries\n"
             "3 - To Retrieve One Entry\n"
@@ -92,21 +104,124 @@ int main(void){
     exit(EXIT_SUCCESS);
 }
 
-bool createNewEntry(){
+bool createNewEntry() {
+    FILE* fptr = fopen("stdRecords.txt", "a");
+    if (fptr == NULL) {
+        printf("ERROR: Could Not Open File\n");
+        return false;
+    }
 
+    struct Student s;
+    int courseCount;
+
+    //The strcspn() function searches for the first occurrence in a string
+    //of any of the specified characters and returns the length of the string up to that point
+    printf("Enter Student Name: ");
+    getchar();
+    fgets(s.name, sizeof(s.name), stdin);
+    s.name[strcspn(s.name, "\n")] = '\0';
+
+    printf("Enter Roll Number (FA00-BCS-000): ");
+    fgets(s.rollNumber, sizeof(s.rollNumber), stdin);
+    s.rollNumber[strcspn(s.rollNumber, "\n")] = '\0';
+
+    printf("How many courses? (max 8): ");
+    scanf("%d", &courseCount);
+    getchar();
+
+    if(courseCount > 8) courseCount = 8;
+    if(courseCount < 0) courseCount = 0;
+
+    for (int i = 0; i < courseCount; i++) {
+        printf("Enter Course %d Name: ", i + 1);
+        fgets(s.course[i].courseName, sizeof(s.course[i].courseName), stdin);
+        s.course[i].courseName[strcspn(s.course[i].courseName, "\n")] = '\0';
+
+        printf("Enter Grade for %s: ", s.course[i].courseName);
+        fgets(s.course[i].grade, sizeof(s.course[i].grade), stdin);
+        s.course[i].grade[strcspn(s.course[i].grade, "\n")] = '\0';
+    }
+
+    fprintf(fptr, "\n%s\n", BORDER);
+    fprintf(fptr, "Name: %s\n", s.name);
+    fprintf(fptr, "Roll Number: %s\n", s.rollNumber);
+    fprintf(fptr, "Courses & Grades:\n");
+
+    if(courseCount == 0)
+        fprintf(fptr," No Course DATA Available\n");
+    for (int i = 0; i < courseCount; i++) {
+        fprintf(fptr, "  %s - %s\n", s.course[i].courseName, s.course[i].grade);
+    }
+    fprintf(fptr, "%s\n", BORDER);
+
+    fclose(fptr);
+    return true;
 }
+
+
 bool retrieveAllEntries(){
-
+    FILE* fptr = fopen("stdRecords.txt","r");
+    if(fptr == NULL){
+        printf("ERROR: Could Not Open FIle");
+        return false;
+    }
+    fclose(fptr);
+    return true;
 }
+
 bool retrieveOneEntry(){
-
+    FILE* fptr = fopen("stdRecords.txt","r");
+    if(fptr == NULL){
+        printf("ERROR: Could Not Open FIle");
+        return false;
+    }
+    fclose(fptr);
+    return true;
 }
+
 bool updateEntry(){
+    FILE* fptr = fopen("stdRecords.txt","r+");
 
+    fclose(fptr);
 }
+
 bool deleteOneEntry(){
-
+    FILE* fptr = fopen("stdRecords.txt","r+");
+    if(fptr == NULL){
+        printf("ERROR: Could Not Open FIle");
+        return false;
+    }
+    fclose(fptr);
+    return true;
 }
+
 bool deleteAllEntries(){
-    
+    char confirm;
+    const char security_key[5] = "0000\0";
+    printf("Are You Sure You want to format ALL DATA(Press N to exit operation): ");
+    scanf(" %c",&confirm);
+    if(confirm == 'N' || confirm == 'n')
+        return false;
+    getchar();
+
+    int i = 0;
+    printf("Enter Security Key to Delete All Data: ");
+    while (i < sizeof(security_key) && (confirm = getchar()) != '\n'){
+        if(confirm == security_key[i]){
+            i++;
+            continue;
+        }
+        printf("INVALID SECURITY KEY\n");
+        break;
+    }
+
+    FILE* fptr = NULL;
+    if( i < 5)
+        fptr = fopen("stdRecords.txt","w+");
+    if(fptr == NULL){
+        printf("ERROR: Could Not Open FIle");
+        return false;
+    }
+    fclose(fptr);
+    return true;
 }
