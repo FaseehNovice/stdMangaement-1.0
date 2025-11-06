@@ -2,7 +2,7 @@
 * Name: stdmanagement.c
 * Purpose: Handles student details (name, roll number, marks, courses),
 * enabling operations like adding new students, finding by roll number,
-* managing scores, and deleting records.
+* Updating Entry, and Deleting records.
 * Author: Faseeh-Ur-Rehman
 */
 
@@ -18,9 +18,16 @@
     #include<unistd.h>
 #endif
 
-#define DEBUG 0
-#define BORDER "----------------------------------------"
+#define ANSI_COLOR_RED     "\x1b[31m"
+#define ANSI_COLOR_GREEN   "\x1b[32m"
+#define ANSI_COLOR_YELLOW  "\x1b[33m"
+#define ANSI_COLOR_BLUE    "\x1b[34m"
+#define ANSI_COLOR_MAGENTA "\x1b[35m"
+#define ANSI_COLOR_CYAN    "\x1b[36m"
+#define ANSI_COLOR_RESET   "\x1b[0m"
 
+#define DEBUG 0
+#define SECURITY_KEY "0000\0";
 struct Course{
     char courseName[99];
     char grade[3];
@@ -52,7 +59,7 @@ int main(void){
     bool isRunning = true;
 
     do{
-    printf("Input Number for Choice \n"
+    printf(ANSI_COLOR_MAGENTA"Input Number for Choice \n"
             "1 - To Create New Entry\n"
             "2 - To Retrieve All Entries\n"
             "3 - To Retrieve One Entry\n"
@@ -60,7 +67,7 @@ int main(void){
             "5 - To Delete One Entry\n"
             "6 - To Delete All Entries\n"
             "Any Other Key To EXIT\n"
-        "Enter Your Choice: ");
+        "Enter Your Choice: "ANSI_COLOR_RESET);
 
         if(!(scanf("%d",&choice))){
             printf("ERROR: INVALID CHOICE");
@@ -70,55 +77,75 @@ int main(void){
         switch(choice){
             case 1:
                 if(createNewEntry())
-                    printf("New Entry Added Successfully\n");
+                    printf(ANSI_COLOR_GREEN"New Entry Added Successfully\n"ANSI_COLOR_RESET);
                 else
-                    printf("ERROR: Could Not Add New Entry\n");
+                    printf(ANSI_COLOR_RED"ERROR: Could Not Add New Entry\n"ANSI_COLOR_RESET);
+
+                #ifdef _WIN32
+                    Sleep(1000);
+                    system("cls");
+                #else
+                    sleep(10);
+                    system("clear");
+                #endif
+
                 break;
             case 2:
                 if(retrieveAllEntries())
-                    printf("All Entries Retrieved Successfully\n");
+                    printf(ANSI_COLOR_GREEN"All Entries Retrieved Successfully\n"ANSI_COLOR_RESET);
                 else
-                    printf("ERROR: Could Not Retrieve All Entries\n");
+                    printf(ANSI_COLOR_RED"ERROR: Could Not Retrieve All Entries\n"ANSI_COLOR_RESET);
 
                 break;
             case 3:
                 if(retrieveOneEntry())
-                    printf("Entry Retrieved Successfully\n");
+                    printf(ANSI_COLOR_GREEN"Entry Retrieved Successfully\n"ANSI_COLOR_RESET);
                 else
-                    printf("ERROR: Could Not Retrieve Entry\n");
+                    printf(ANSI_COLOR_RED"ERROR: Could Not Retrieve Entry\n"ANSI_COLOR_RESET);
                 break;
             case 4:
                 if(updateEntry())
-                    printf("Entry Updated Successfully\n");
+                    printf(ANSI_COLOR_GREEN"Entry Updated Successfully\n"ANSI_COLOR_RESET);
                 else
-                    printf("ERROR: Could Not Update The Entry\n");
+                    printf(ANSI_COLOR_RED"ERROR: Could Not Update The Entry\n"ANSI_COLOR_RESET);
                 break;
             case 5:
                 if(deleteOneEntry())
-                    printf("Entry Deleted Successfully\n");
+                    printf(ANSI_COLOR_GREEN"Entry Deleted Successfully\n"ANSI_COLOR_RESET);
                 else
-                    printf("ERROR: Could Not Delete Entry\n");
+                    printf(ANSI_COLOR_RED"ERROR: Could Not Delete Entry\n"ANSI_COLOR_RESET);
+
+                #ifdef _WIN32
+                    Sleep(1000);
+                    system("cls");
+                #else
+                    sleep(10);
+                    system("clear");
+                #endif
+
                 break;
             case 6:
                 if(deleteAllEntries())
-                    printf("All Entries Deleted Successfully\n");
+                    printf(ANSI_COLOR_GREEN"All Entries Deleted Successfully\n"ANSI_COLOR_RESET);
                 else
-                    printf("ERROR: Could Not Delete All Entries\n");
+                    printf(ANSI_COLOR_RED"ERROR: Could Not Delete All Entries\n"ANSI_COLOR_RESET);
+
+                #ifdef _WIN32
+                    Sleep(1000);
+                    system("cls");
+                #else
+                    sleep(10);
+                    system("clear");
+                #endif
+
                 break;
             default:
-                printf("Exiting Program! BYE!\n");
+                printf(ANSI_COLOR_CYAN"Exiting Program! BYE!\n"ANSI_COLOR_RESET);
                 isRunning = false;
                 break;
 
         }
 
-        #ifdef _WIN32
-            Sleep(1000);
-            system("cls");
-        #else
-            sleep(10);
-            system("clear");
-        #endif
 
     }while(isRunning);
 
@@ -197,7 +224,7 @@ bool retrieveAllEntries(){
         printf("ERROR: Could Not Open FIle");
         return false;
     }
-    char line[100];
+    char line[1000];
     while(fgets(line, sizeof(line),fptr)){
         printf("%s",line);
     }
@@ -221,19 +248,25 @@ bool retrieveOneEntry(){
     printf("Roll Number: %s\n",rollNum);
     #endif
 
-    char temp_rollNum[100];
-    int lineNum = 0;
+    char temp_rollNum[13];
+    temp_rollNum[13] = '\0';
+    int lineNum = 1;
     bool found = false;
+
     while(fgets(temp_rollNum ,sizeof(temp_rollNum) ,fptr)){
 
         #if DEBUG
         printf("Line: %s\n",temp_rollNum);
         #endif
 
-        if(!(strncmp(temp_rollNum + 13 , rollNum,12))){
+        if(!(strncmp(temp_rollNum , rollNum,12))){
             found = true;
             break;
         }
+
+        char nextLine;
+        while((nextLine = fgetc(fptr))!='\n' && nextLine != EOF);
+
         lineNum++;
     }
     if(!found) return false;
@@ -242,21 +275,18 @@ bool retrieveOneEntry(){
     printf("Line Number: %d\n",lineNum);
     #endif
 
-    lineNum--;
-    char line[100];
-    int i = 0;
-    bool borderReached = 1;
+    rewind(fptr);
 
-    printf(BORDER"\n");
+    char line[1000];
+    int i = 1;
+
     while(fgets(line , sizeof(line), fptr)){
-        if(i >= lineNum && (borderReached = strcmp(line, BORDER"\n"))){
+        if(i == lineNum){
             printf("%s",line);
         }
         i++;
-        if(!borderReached)
-            break;
     }
-    printf(BORDER"\n");
+
     free(rollNum);
     fclose(fptr);
     return true;
@@ -269,18 +299,20 @@ bool updateEntry(){
 }
 
 bool deleteOneEntry(){
-    FILE* fptr = fopen("stdRecords.txt","r+");
+    FILE* fptr = fopen("stdRecords.txt","r");
     if(fptr == NULL){
         printf("ERROR: Could Not Open FIle");
         return false;
     }
+
     fclose(fptr);
     return true;
 }
 
+
 bool deleteAllEntries(){
     char confirm;
-    const char security_key[5] = "0000\0";
+    const char security_key[5] = SECURITY_KEY;
     printf("Are You Sure You want to format ALL DATA(Press N to exit operation): ");
     scanf(" %c",&confirm);
     if(confirm == 'N' || confirm == 'n')
