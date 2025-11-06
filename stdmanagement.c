@@ -1,7 +1,7 @@
 /*
 * Name: stdmanagement.c
 * Purpose: Handles student details (name, roll number, marks, courses),
-* enabling operations like adding new students, finding by roll number or name,
+* enabling operations like adding new students, finding by roll number,
 * managing scores, and deleting records.
 * Author: Faseeh-Ur-Rehman
 */
@@ -10,7 +10,15 @@
 #include<stdlib.h>
 #include<string.h>
 #include<stdbool.h>
+#include<ctype.h>
 
+#ifdef _WIN32
+    #include<Windows.h>
+#else
+    #include<unistd.h>
+#endif
+
+#define DEBUG 0
 #define BORDER "----------------------------------------"
 
 struct Course{
@@ -51,6 +59,7 @@ int main(void){
             "4 - To Update One Entry\n"
             "5 - To Delete One Entry\n"
             "6 - To Delete All Entries\n"
+            "Any Other Key To EXIT\n"
         "Enter Your Choice: ");
 
         if(!(scanf("%d",&choice))){
@@ -97,8 +106,20 @@ int main(void){
                     printf("ERROR: Could Not Delete All Entries\n");
                 break;
             default:
+                printf("Exiting Program! BYE!\n");
+                isRunning = false;
+                break;
 
         }
+
+        #ifdef _WIN32
+            Sleep(1000);
+            system("cls");
+        #else
+            sleep(10);
+            system("clear");
+        #endif
+
     }while(isRunning);
 
     exit(EXIT_SUCCESS);
@@ -143,21 +164,27 @@ bool createNewEntry() {
         printf("Enter Grade for %s: ", s.course[i].courseName);
         fgets(s.course[i].grade, sizeof(s.course[i].grade), stdin);
         s.course[i].grade[strcspn(s.course[i].grade, "\n")] = '\0';
+
+        getchar();
     }
 
-    fprintf(fptr, "\n%s\n", BORDER);
-    fprintf(fptr, "Name: %s\n", s.name);
-    fprintf(fptr, "Roll Number: %s\n", s.rollNumber);
-    fprintf(fptr, "Courses & Grades:\n");
+    fprintf(fptr, "%s ", s.rollNumber);
+    fprintf(fptr, "%s ", s.name);
 
     // Print Course and Corresponding Grades
     if(courseCount == 0)
-        fprintf(fptr," No Course DATA Available\n");
+        fprintf(fptr,"NULL\n");
 
     for (int i = 0; i < courseCount; i++) {
-        fprintf(fptr, "  %s - %s\n", s.course[i].courseName, s.course[i].grade);
+        fprintf(fptr, "%s %s ", s.course[i].courseName, s.course[i].grade);
     }
-    fprintf(fptr, "%s\n", BORDER);
+    fprintf(fptr, "\n");
+
+    #ifdef _WIN32
+        Sleep(1000);
+    #else
+        sleep(10);
+    #endif
 
     fclose(fptr);
     return true;
@@ -184,6 +211,53 @@ bool retrieveOneEntry(){
         printf("ERROR: Could Not Open FIle");
         return false;
     }
+
+    printf("Enter Roll Number (FA00-BCS-000): ");
+    char* rollNum = malloc(14 * sizeof(char));
+    scanf("%13s",rollNum);
+    rollNum[13] ='\0';
+
+    #if DEBUG
+    printf("Roll Number: %s\n",rollNum);
+    #endif
+
+    char temp_rollNum[100];
+    int lineNum = 0;
+    bool found = false;
+    while(fgets(temp_rollNum ,sizeof(temp_rollNum) ,fptr)){
+
+        #if DEBUG
+        printf("Line: %s\n",temp_rollNum);
+        #endif
+
+        if(!(strncmp(temp_rollNum + 13 , rollNum,12))){
+            found = true;
+            break;
+        }
+        lineNum++;
+    }
+    if(!found) return false;
+
+    #if DEBUG
+    printf("Line Number: %d\n",lineNum);
+    #endif
+
+    lineNum--;
+    char line[100];
+    int i = 0;
+    bool borderReached = 1;
+
+    printf(BORDER"\n");
+    while(fgets(line , sizeof(line), fptr)){
+        if(i >= lineNum && (borderReached = strcmp(line, BORDER"\n"))){
+            printf("%s",line);
+        }
+        i++;
+        if(!borderReached)
+            break;
+    }
+    printf(BORDER"\n");
+    free(rollNum);
     fclose(fptr);
     return true;
 }

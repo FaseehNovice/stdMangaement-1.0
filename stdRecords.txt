@@ -1,8 +1,0 @@
-
-----------------------------------------
-Name: Faseeh-Ur-Rehman
-Roll Number: FA25-BCS-019
-Courses & Grades:
-  Programming Fundamentals - A
-  Object Oriented Programming - A
-----------------------------------------
