@@ -27,7 +27,7 @@
 #define ANSI_COLOR_RESET   "\x1b[0m"
 
 #define DEBUG 0
-#define SECURITY_KEY "0000\0";
+#define SECURITY_KEY "0000";
 struct Course{
     char courseName[99];
     char grade[3];
@@ -292,102 +292,81 @@ bool retrieveOneEntry(){
     return true;
 }
 
-bool updateEntry(){
-    FILE* fptr = fopen("stdRecords.txt","r");
-    if(fptr == NULL){
-        printf("ERROR: Could Not Open FIle");
+bool updateEntry() {
+    FILE* fptr = fopen("stdRecords.txt", "r");
+    if (fptr == NULL) {
+        printf("ERROR: Could Not Open File\n");
         return false;
     }
 
-    struct Student s;
-
+    char rollNum[14];
     printf("Enter Roll Number (FA00-BCS-000): ");
-    char* rollNum = malloc(14 * sizeof(char));
-    scanf("%13s",rollNum);
-    rollNum[13] ='\0';
+    scanf("%13s", rollNum);
 
-    #if DEBUG
-    printf("Roll Number: %s\n",rollNum);
-    #endif
-
-    FILE* fptrTemp = fopen("tempFile.txt","w");
-    if(fptrTemp == NULL){
-        printf("ERROR: Could Not Open FIle");
+    FILE* fptrTemp = fopen("tempFile.txt", "w");
+    if (fptrTemp == NULL) {
+        printf("ERROR: Could Not Create Temp File\n");
+        fclose(fptr);
         return false;
     }
 
-    char temp_rollNum[13];
-    temp_rollNum[13] = '\0';
+    char line[1000];
     bool found = false;
 
-    while(fgets(temp_rollNum ,sizeof(temp_rollNum) ,fptr)){
-
-        #if DEBUG
-        printf("Line: %s\n",temp_rollNum);
-        #endif
-
-        if(!(strncmp(temp_rollNum , rollNum,12))){
+    while (fgets(line, sizeof(line), fptr)) {
+        if (!strncmp(line, rollNum, strlen(rollNum))) {
             found = true;
-            strcpy(s.rollNumber,temp_rollNum);
-            fscanf(" %s",s.name);
+            printf("Existing Record:\n%s\n", line);
 
-            int i = 0;
-            int j = 0;
-            char ch;
+            struct Student s;
+            strcpy(s.rollNumber, rollNum);
 
-            while(ch != '\n'){
+            getchar();
+            printf("Enter New Name: ");
+            fgets(s.name, sizeof(s.name), stdin);
+            s.name[strcspn(s.name, "\n")] = '\0';
 
-                while((ch = fgetc(fptr)) != '-' || ch != '\n'){
+            int courseCount;
+            printf("How many courses (max 8): ");
+            scanf("%d", &courseCount);
+            getchar();
 
-                    #if DEBUG
-                        printf("%c",ch)
-                    #endif
+            if (courseCount > 8) courseCount = 8;
+            for (int i = 0; i < courseCount; i++) {
+                printf("Enter Course %d Name: ", i + 1);
+                fgets(s.course[i].courseName, sizeof(s.course[i].courseName), stdin);
+                s.course[i].courseName[strcspn(s.course[i].courseName, "\n")] = '\0';
 
-                    s.course[i].courseName[j] = ch;
-                    j++;
-                }
-
-                while((ch = fgetc(fptr)) != ' ' || ch != '\n'){
-
-                    #if DEBUG
-                        printf("%c",ch)
-                    #endif
-
-                    s.course[i].grade[j] = ch;
-                    j++;
-                }
-
-                i++;
-
+                printf("Enter Grade for %s: ", s.course[i].courseName);
+                fgets(s.course[i].grade, sizeof(s.course[i].grade), stdin);
+                s.course[i].grade[strcspn(s.course[i].grade, "\n")] = '\0';
             }
-            continue;
+
+
+            fprintf(fptrTemp, "%s %s ", s.rollNumber, s.name);
+            for (int i = 0; i < courseCount; i++) {
+                fprintf(fptrTemp, "%s-%s ", s.course[i].courseName, s.course[i].grade);
+            }
+            fprintf(fptrTemp, "\n");
+        } else {
+            fputs(line, fptrTemp); // copy unchanged
         }
-
-        fprintf(fptrTemp,"%s",temp_rollNum);
-        #if DEBUG
-            printf("Line: %s",temp_rollNum)
-        #endif
-
     }
-    if(!found) return false;
 
-    
     fclose(fptr);
     fclose(fptrTemp);
 
-    if(remove("stdRecords.txt")){
-        //remove("tempFile.txt");
+    if (!found) {
+        printf("No record found for roll number %s\n", rollNum);
+        remove("tempFile.txt");
         return false;
     }
 
-    if(rename("tempFile.txt","stdRecords.txt")){
-        //remove(tempFile.txt);
-        return false;
-    }
-
-
+    remove("stdRecords.txt");
+    rename("tempFile.txt", "stdRecords.txt");
     return true;
 }
+
 
 bool deleteOneEntry(){
     FILE* fptr = fopen("stdRecords.txt","r");
@@ -477,7 +456,7 @@ bool deleteAllEntries(){
     //Opening a file using w+ would delete the contents of file:), in case
     // it already exists
     FILE* fptr = NULL;
-    if( i < 5)
+    if( i == strlen(security_key))
         fptr = fopen("stdRecords.txt","w+");
     if(fptr == NULL){
         printf("ERROR: Could Not Open FIle");

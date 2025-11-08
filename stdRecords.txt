@@ -1,4 +1,5 @@
-FA25-BCS-006 Muhammad Abdul Nafeh NULL
-FA25-BCS-005 Muhammad Abdul Rafeh Islamic Studies-A 
-FA25-BCS-002 Ahmed Ibrahim Anatomy-A 
-FA25-BCS-003 Marcus Aurelius Philosophy-A Psychology-A+ 
+FA25-BCS-000 Test Name NULL
+FA25-BCS-001 Test Name 2 Programming in C-A 
+FA25-BCS-002 Test Name 3 C-A+ C++-A- 
+FA25-BCS-069 Test Name 4 A-A B-B C-C 
+FA25-BCS-019 Faseeh-Ur-Rehman Programming Fundamentals-A Object Oriented Programming-A+ 
