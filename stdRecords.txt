@@ -3,3 +3,5 @@ FA25-BCS-001 Test Name 2 Programming in C-A
 FA25-BCS-002 Test Name 3 C-A+ C++-A- 
 FA25-BCS-069 Test Name 4 A-A B-B C-C 
 FA25-BCS-019 Faseeh-Ur-Rehman Programming Fundamentals-A Object Oriented Programming-A+ 
+FA25-BCS-101 Test Name 13 PF-A+ -A 
+FA25-BCS-111 Test Name 14 PF-A+ OOP-A+ 

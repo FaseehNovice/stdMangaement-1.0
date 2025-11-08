@@ -30,7 +30,7 @@
 #define SECURITY_KEY "0000";
 struct Course{
     char courseName[99];
-    char grade[3];
+    char grade[4];
 };
 struct Student{
     char name[50];
@@ -162,8 +162,6 @@ bool createNewEntry() {
     struct Student s;
     int courseCount;
 
-    //The strcspn() function searches for the first occurrence in a string
-    //of any of the specified characters and returns the length of the string up to that point
     printf("Enter Student Name: ");
     getchar();
     //fgets() stores the input into a character array and stops reading when it reaches,
@@ -171,7 +169,7 @@ bool createNewEntry() {
     fgets(s.name, sizeof(s.name), stdin);
     s.name[strcspn(s.name, "\n")] = '\0';
 
-    // I have to add a check so that the Roll Numbers of DATA do not match
+    // Please add a check so that the Roll Numbers of DATA do not match
     printf("Enter Roll Number (FA00-BCS-000): ");
     fgets(s.rollNumber, sizeof(s.rollNumber), stdin);
     s.rollNumber[strcspn(s.rollNumber, "\n")] = '\0';
@@ -192,7 +190,7 @@ bool createNewEntry() {
         fgets(s.course[i].grade, sizeof(s.course[i].grade), stdin);
         s.course[i].grade[strcspn(s.course[i].grade, "\n")] = '\0';
 
-        getchar();
+
     }
 
     fprintf(fptr, "%s ", s.rollNumber);
