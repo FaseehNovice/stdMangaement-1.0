@@ -203,7 +203,7 @@ bool createNewEntry() {
         fprintf(fptr,"NULL\n");
 
     for (int i = 0; i < courseCount; i++) {
-        fprintf(fptr, "%s %s ", s.course[i].courseName, s.course[i].grade);
+        fprintf(fptr, "%s-%s ", s.course[i].courseName, s.course[i].grade);
     }
     fprintf(fptr, "\n");
 
@@ -293,9 +293,100 @@ bool retrieveOneEntry(){
 }
 
 bool updateEntry(){
-    FILE* fptr = fopen("stdRecords.txt","r+");
+    FILE* fptr = fopen("stdRecords.txt","r");
+    if(fptr == NULL){
+        printf("ERROR: Could Not Open FIle");
+        return false;
+    }
 
+    struct Student s;
+
+    printf("Enter Roll Number (FA00-BCS-000): ");
+    char* rollNum = malloc(14 * sizeof(char));
+    scanf("%13s",rollNum);
+    rollNum[13] ='\0';
+
+    #if DEBUG
+    printf("Roll Number: %s\n",rollNum);
+    #endif
+
+    FILE* fptrTemp = fopen("tempFile.txt","w");
+    if(fptrTemp == NULL){
+        printf("ERROR: Could Not Open FIle");
+        return false;
+    }
+
+    char temp_rollNum[13];
+    temp_rollNum[13] = '\0';
+    bool found = false;
+
+    while(fgets(temp_rollNum ,sizeof(temp_rollNum) ,fptr)){
+
+        #if DEBUG
+        printf("Line: %s\n",temp_rollNum);
+        #endif
+
+        if(!(strncmp(temp_rollNum , rollNum,12))){
+            found = true;
+            strcpy(s.rollNumber,temp_rollNum);
+            fscanf(" %s",s.name);
+
+            int i = 0;
+            int j = 0;
+            char ch;
+
+            while(ch != '\n'){
+
+                while((ch = fgetc(fptr)) != '-' || ch != '\n'){
+
+                    #if DEBUG
+                        printf("%c",ch)
+                    #endif
+
+                    s.course[i].courseName[j] = ch;
+                    j++;
+                }
+
+                while((ch = fgetc(fptr)) != ' ' || ch != '\n'){
+
+                    #if DEBUG
+                        printf("%c",ch)
+                    #endif
+
+                    s.course[i].grade[j] = ch;
+                    j++;
+                }
+
+                i++;
+
+            }
+            continue;
+        }
+
+        fprintf(fptrTemp,"%s",temp_rollNum);
+        #if DEBUG
+            printf("Line: %s",temp_rollNum)
+        #endif
+
+    }
+    if(!found) return false;
+
+    
     fclose(fptr);
+    fclose(fptrTemp);
+
+    if(remove("stdRecords.txt")){
+        //remove("tempFile.txt");
+        return false;
+    }
+
+    if(rename("tempFile.txt","stdRecords.txt")){
+        //remove(tempFile.txt);
+        return false;
+    }
+
+
+    return true;
 }
 
 bool deleteOneEntry(){
@@ -305,7 +396,60 @@ bool deleteOneEntry(){
         return false;
     }
 
+    printf("Enter Roll Number (FA00-BCS-000): ");
+    char* rollNum = malloc(14 * sizeof(char));
+    scanf("%13s",rollNum);
+    rollNum[13] ='\0';
+
+    #if DEBUG
+    printf("Roll Number: %s\n",rollNum);
+    #endif
+
+    FILE* fptrTemp = fopen("tempFile.txt","w");
+    if(fptrTemp == NULL){
+        printf("ERROR: Could Not Open FIle");
+        return false;
+    }
+
+    char temp_rollNum[1000];
+    temp_rollNum[1000] = '\0';
+    bool found = false;
+
+    while(fgets(temp_rollNum ,sizeof(temp_rollNum) ,fptr)){
+
+        #if DEBUG
+        printf("Line: %s\n",temp_rollNum);
+        #endif
+
+        if(!(strncmp(temp_rollNum , rollNum,12))){
+            found = true;
+            
+            continue;
+        }
+
+        fprintf(fptrTemp,"%s",temp_rollNum);
+
+        #if DEBUG
+        printf("Line: %s",temp_rollNum)
+        #endif
+
+    }
+    if(!found) return false;
+
     fclose(fptr);
+    fclose(fptrTemp);
+
+    if(remove("stdRecords.txt")){
+        //remove("tempFile.txt");
+        return false;
+    }
+
+    if(rename("tempFile.txt","stdRecords.txt")){
+        //remove(tempFile.txt);
+        return false;
+    }
+
+
     return true;
 }
 

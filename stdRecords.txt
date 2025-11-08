@@ -1,5 +1,4 @@
-FA25-BCS-017 John Doe Programming Fundamentals A+ Object Oriented Programming A+ Data Structures And Algorithms A+ 
-FA25-BCS-019 Faseeh-Ur-Rehman Islamic Studies A Civics And Community Engagement A 
-FA25-BCS-001 Aurelius NULL
-FA25-BCS-000 Aristotle Philosophy A+ 
-FA25-BCS-004 Aqdus Programming Fundamentals A+ Islamic Studies A+ 
+FA25-BCS-006 Muhammad Abdul Nafeh NULL
+FA25-BCS-005 Muhammad Abdul Rafeh Islamic Studies-A 
+FA25-BCS-002 Ahmed Ibrahim Anatomy-A 
+FA25-BCS-003 Marcus Aurelius Philosophy-A Psychology-A+ 
