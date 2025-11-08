@@ -1,5 +1,5 @@
 /*
-* Name: stdmanagement.c
+* Name: stdmanagement.c --Version 1
 * Purpose: Handles student details (name, roll number, marks, courses),
 * enabling operations like adding new students, finding by roll number,
 * Updating Entry, and Deleting records.
@@ -71,7 +71,7 @@ int main(void){
 
         if(!(scanf("%d",&choice))){
             printf("ERROR: INVALID CHOICE");
-            EXIT_FAILURE;
+            exit(EXIT_FAILURE);
         }
 
         switch(choice){
